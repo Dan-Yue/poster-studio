@@ -4,6 +4,8 @@
 
 文字始终是文字，中文字形不会变形，改一个字只需三十秒。
 
+想先看效果：跳到[示例成品](#示例成品)，那是一份真实付印的 A4 横版价目表。
+
 ---
 
 ## 为什么不用生图模型直接出图
@@ -32,6 +34,33 @@
 | `01_正面_微信转发.jpg`、`02_背面_微信转发.jpg` | 1500px，发微信 |
 | `<名称>.html` | 母版源文件，后续改字改价 |
 | `说明_先看这个.md` | 印刷参数、改动清单、合规自查、改字方法 |
+
+---
+
+## 示例成品
+
+下面这份 A4 横版价目表（煦纾 · 项目价格表，31 个项目）是真实付印的成品，全程只用了本仓库的模板、脚本与流程：
+
+[![煦纾 · 项目价格表 整页预览](examples/xushu-price-list/preview.jpg)](examples/xushu-price-list/README.md)
+
+**300dpi 成图的 100% 裁切**（原图 3508 × 2480，不放大、不重采样）：
+
+![字体与线条细节](examples/xushu-price-list/detail-type.jpg)
+
+![会员条细节](examples/xushu-price-list/detail-footer.jpg)
+
+标题是宋体大字，「PRICE LIST」是加宽字距的无衬线，金额用 Didot —— 三族字体全部矢量，PDF 里可选中、可搜索；那条 0.22 mm 的橄榄细线在 300dpi 下依然是干净的实线。
+
+| 项目 | 这份成品的规格 |
+| --- | --- |
+| 成品尺寸 | A4 横版 297 × 210 mm，单面 |
+| 出血版 | 303 × 216 mm，四边各 3 mm |
+| 版式结构 | 双栏 · 四块分组 · 31 项 · 底部会员卡条 |
+| 字体 | Songti SC / Hiragino Sans GB / Didot，全矢量 |
+| 底纹处理 | 烘成 600 dpi JPEG 作 `background-image`，PDF 内无全页位图 |
+| 自检结果 | 版面无溢出（`content-h` 794/794）、中文全角标点、无 emoji、出血四角无露白 |
+
+母版与素材在 [`examples/xushu-price-list/`](examples/xushu-price-list/)：`price-list.html` 就是源文件，改一行字、重跑一次 `render.js` 即可出新图。为控制仓库体积，300dpi PNG 与出血 PDF 没有入库，按流程可随时重新导出。
 
 ---
 
@@ -92,6 +121,8 @@ poster-studio/
 │   ├── qrcheck.js                 从成图解回二维码，证明可扫
 │   ├── pdf.sh                     一次出无出血与带出血两版 PDF
 │   └── bake.html                  纸纹、暖光底图烘焙模板
+├── examples/
+│   └── xushu-price-list/          示例成品：A4 横版价目表（图 + 母版 HTML）
 └── assets/                        纸纹、暖光底、占位二维码
 ```
 

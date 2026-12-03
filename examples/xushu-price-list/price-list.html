@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>煦纾 · 项目价格表</title>
+<style>
+@page{size:297mm 210mm;margin:0;}
+:root{
+  --paper:#EFEEE2;
+  --card:rgba(253,252,246,.62);
+  --olive:#7A7F56;
+  --olive-d:#6C7854;
+  --deep:#3A5742;
+  --ink:#242418;
+  --ink-2:#5F5F50;
+  --ink-3:#8C8C7A;
+  --line:#ECEAE0;
+  --cold:#C9CDB0;
+  --hot:#A8503A;
+  --bleed:0mm;
+
+  --serif:"Songti SC","STSong",serif;
+  --sans:"Hiragino Sans GB","Heiti SC","Microsoft YaHei",sans-serif;
+  --num:"Didot","Georgia","Times New Roman",serif;
+
+  /* 版面刻度：改这里，全页跟着动 */
+  --barh:8.4mm;        /* 块标题条高度（四块一律等高） */
+  --rowpad:1.1mm;      /* 标题条与首行之间的呼吸 */
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:#8a8a8a;}
+.page{
+  position:relative;
+  width:calc(297mm + var(--bleed) * 2);
+  height:calc(210mm + var(--bleed) * 2);
+  background:var(--paper);
+  overflow:hidden;
+  margin:0 auto;
+}
+.bg{position:absolute;inset:0;background:url("assets/bg-paper.jpg") center/100% 100% no-repeat;}
+.content{
+  position:absolute;
+  inset:var(--bleed);
+  padding:8mm 8mm 7mm;
+  display:flex;
+  flex-direction:column;
+  font-family:var(--sans);
+  color:var(--ink);
+}
+
+/* ============ 页眉 ============ */
+.hdr{
+  height:20.5mm;
+  display:flex; align-items:flex-end; justify-content:space-between;
+  padding-bottom:3mm;
+  border-bottom:.22mm solid rgba(122,127,86,.55);
+}
+.hdr-l{display:flex; align-items:baseline; gap:5mm;}
+.h1{
+  font-family:var(--serif); font-weight:700;
+  font-size:23pt; line-height:1; letter-spacing:.1em; color:var(--deep);
+}
+.h1-en{
+  font-family:var(--num); font-size:7pt; letter-spacing:.44em;
+  color:var(--olive); text-transform:uppercase;
+}
+.hdr-r{text-align:right; line-height:1.1;}
+.brand{font-family:var(--serif); font-size:16pt; letter-spacing:.22em; color:var(--deep);}
+.brand-en{font-family:var(--num); font-size:6.6pt; letter-spacing:.4em; color:var(--ink-3); margin-top:.8mm;}
+
+/* ============ 双栏 ============ */
+.cols{display:flex; gap:6mm; height:151.1mm; margin-top:2.2mm;}
+.col{flex:1; display:flex; flex-direction:column; min-width:0;}
+.colbody{flex:0 0 144.9mm; display:flex; flex-direction:column; gap:4.5mm;}
+
+/* ============ 列头 ============ */
+.colhead{
+  height:4.6mm; flex:0 0 4.6mm;
+  display:flex; align-items:center;
+  padding:0 4mm; margin-bottom:1.6mm;
+  font-size:7.2pt; color:#9C9C8A; letter-spacing:.18em;
+}
+.colhead .h-name{flex:1; letter-spacing:.24em;}
+.colhead .h-time{flex:0 0 22mm; text-align:center;}
+.colhead .h-org {flex:0 0 20mm; text-align:right;}
+.colhead .h-mem {flex:0 0 22mm; text-align:right; color:var(--olive-d);}
+
+/* ============ 项目块 ============ */
+.card{
+  background:rgba(254,254,250,.80);
+  border:0;
+  border-radius:3.2mm;
+  overflow:hidden;
+  display:flex; flex-direction:column;
+}
+.bar{
+  flex:0 0 var(--barh); height:var(--barh);
+  display:flex; align-items:center;
+  padding:0 4mm;
+  border-bottom:.2mm solid var(--cold);
+  background:rgba(232,233,219,.30);
+}
+.bar-t{
+  display:flex; align-items:center;
+  font-family:var(--serif); font-weight:700;
+  font-size:12pt; color:var(--deep); letter-spacing:.12em;
+}
+/* 一颗小菱形，全页统一的装饰语法 */
+.bar-t::before{
+  content:""; width:1.15mm; height:1.15mm; margin-right:2.4mm;
+  background:var(--olive); opacity:.5; transform:rotate(45deg);
+  flex:0 0 1.15mm;
+}
+
+.rows{flex:1; display:flex; flex-direction:column; min-height:0; padding-top:var(--rowpad);}
+.row{
+  flex:1 1 0; min-height:0;
+  display:flex; align-items:center;
+  padding:0 4mm;
+  border-bottom:.09mm solid var(--line);
+}
+.row:last-child{border-bottom:0;}
+/* 分组线：比标题条线淡一档，比组内行线重一档；不加字、不占高度 */
+.row.gsep{border-top:.16mm solid #D5D8C2;}
+/* 分组线上方那道行线去掉，避免两道叠成一条更重的线 */
+.row:has(+ .row.gsep){border-bottom:0;}
+.c-name{
+  flex:1; display:flex; align-items:center;
+  font-size:9.8pt; color:var(--ink); letter-spacing:.02em; white-space:nowrap;
+}
+.c-time{flex:0 0 22mm; text-align:center; font-size:8.8pt; color:var(--ink-2);}
+.c-org {flex:0 0 20mm; text-align:right; font-size:9.8pt; color:var(--ink-2);
+        font-family:var(--num); font-variant-numeric:tabular-nums;}
+.c-mem {flex:0 0 22mm; text-align:right; font-size:11pt; font-weight:700; color:var(--deep);
+        font-family:var(--num); font-variant-numeric:tabular-nums;}
+.u{font-family:var(--num); font-size:.76em; margin-right:.9mm; opacity:.7;}
+
+/* HOT 小标：全页唯一红色点 */
+.hot{
+  display:inline-block; margin-left:1.8mm;
+  height:3.1mm; line-height:3.1mm; padding:0 1.3mm;
+  background:var(--hot); color:#FBF4EF; border-radius:1.55mm;
+  font-family:var(--sans); font-size:5.8pt; letter-spacing:.08em;
+  position:relative; top:-.12mm;
+}
+
+/* ============ 说明小卡 ============ */
+.note{
+  flex:0 0 29.2mm; height:29.2mm;
+  background:rgba(254,254,250,.80);
+  border:0;
+  border-radius:3.2mm;
+  padding:3.2mm 4.6mm;
+  display:flex; flex-direction:column; justify-content:center; gap:1.4mm;
+}
+.note h4{
+  font-family:var(--serif); font-weight:700; font-size:8.4pt;
+  color:var(--deep); letter-spacing:.3em; margin-bottom:.3mm;
+}
+.note p{font-size:7.2pt; line-height:1.45; color:var(--ink-2); letter-spacing:.03em;}
+.note em{font-style:normal; color:var(--deep); font-weight:600;}
+
+/* ============ 会员卡条（深墨绿 + 内嵌细线框） ============ */
+.member{
+  position:relative;
+  height:17.5mm; margin-top:2.6mm;
+  background:var(--deep);
+  border-radius:3.2mm;
+  display:flex; align-items:center; gap:5mm;
+  padding:0 6.6mm;
+  color:#EDEFE3;
+}
+/* 内嵌一圈细线，离边 1.2mm —— 印刷里的"双线框"，比单色块耐看 */
+.member::after{
+  content:""; position:absolute; inset:1.2mm;
+  border:.14mm solid rgba(226,232,214,.40);
+  border-radius:2mm;
+  pointer-events:none;
+}
+.m-label{flex:0 0 27mm; line-height:1.22; position:relative; z-index:1;}
+.m-label b{font-family:var(--serif); font-size:13pt; letter-spacing:.22em; display:block; color:#F7F8EE;}
+.m-label span{font-family:var(--num); font-size:5.6pt; letter-spacing:.34em; color:#B4C0A3;}
+.m-cards{flex:1; display:flex; gap:3mm; position:relative; z-index:1;}
+.m-card{
+  flex:1;
+  border:.13mm solid rgba(226,232,214,.30);
+  border-radius:1.6mm;
+  height:10.4mm;
+  background:rgba(255,255,255,.05);
+  display:flex; align-items:center; justify-content:center; gap:1.5mm;
+}
+.m-card b{font-family:var(--num); font-size:12pt; color:#F7F8EE; letter-spacing:.04em;}
+.m-card i{font-style:normal; font-family:var(--sans); font-size:6.4pt; color:#BFC9AE;}
+
+</style>
+</head>
+<body>
+
+<div class="page" id="p1">
+<div class="bg"></div>
+<div class="content">
+
+  <!-- ===== 页眉 ===== -->
+  <header class="hdr">
+    <div class="hdr-l">
+      <div class="h1">项目价格表</div>
+      <div class="h1-en">Price List</div>
+    </div>
+    <div class="hdr-r">
+      <div class="brand">煦纾</div>
+      <div class="brand-en">Xu Shu</div>
+    </div>
+  </header>
+
+  <!-- ===== 双栏四块 ===== -->
+  <div class="cols">
+
+    <!-- 左栏：身体 / 面部 -->
+    <div class="col">
+      <div class="colhead"><span class="h-name">项目</span><span class="h-time">时长</span><span class="h-org">原价</span><span class="h-mem">会员价</span></div>
+      <div class="colbody">
+
+        <section class="card" style="height:63.45mm">
+          <div class="bar"><div class="bar-t">身体局部</div></div>
+          <div class="rows">
+            <div class="row"><div class="c-name">腰部舒缓</div><div class="c-time">40 分钟</div><div class="c-org"><span class="u">¥</span>288</div><div class="c-mem"><span class="u">¥</span>168</div></div>
+            <div class="row"><div class="c-name">肩颈舒缓</div><div class="c-time">40 分钟</div><div class="c-org"><span class="u">¥</span>308</div><div class="c-mem"><span class="u">¥</span>188</div></div>
+            <div class="row"><div class="c-name">腹部舒缓</div><div class="c-time">40 分钟</div><div class="c-org"><span class="u">¥</span>398</div><div class="c-mem"><span class="u">¥</span>278</div></div>
+            <div class="row"><div class="c-name">单腿舒缓</div><div class="c-time">40 分钟</div><div class="c-org"><span class="u">¥</span>428</div><div class="c-mem"><span class="u">¥</span>298</div></div>
+            <div class="row"><div class="c-name">腋下舒缓</div><div class="c-time">40 分钟</div><div class="c-org"><span class="u">¥</span>428</div><div class="c-mem"><span class="u">¥</span>298</div></div>
+            <div class="row"><div class="c-name">胸部养护</div><div class="c-time">40 分钟</div><div class="c-org"><span class="u">¥</span>488</div><div class="c-mem"><span class="u">¥</span>338</div></div>
+            <div class="row"><div class="c-name">胁肋养护</div><div class="c-time">45 分钟</div><div class="c-org"><span class="u">¥</span>498</div><div class="c-mem"><span class="u">¥</span>348</div></div>
+            <div class="row"><div class="c-name">臀部舒缓</div><div class="c-time">45 分钟</div><div class="c-org"><span class="u">¥</span>528</div><div class="c-mem"><span class="u">¥</span>368</div></div>
+          </div>
+        </section>
+
+        <section class="card" style="height:76.95mm">
+          <div class="bar"><div class="bar-t">面部养护</div></div>
+          <div class="rows">
+            <div class="row"><div class="c-name">清润补水</div><div class="c-time"></div><div class="c-org"><span class="u">¥</span>318</div><div class="c-mem"><span class="u">¥</span>198</div></div>
+            <div class="row"><div class="c-name">清润修护</div><div class="c-time"></div><div class="c-org"><span class="u">¥</span>368</div><div class="c-mem"><span class="u">¥</span>228</div></div>
+            <div class="row"><div class="c-name">清润亮肤</div><div class="c-time"></div><div class="c-org"><span class="u">¥</span>398</div><div class="c-mem"><span class="u">¥</span>238</div></div>
+            <div class="row gsep"><div class="c-name">瀑布水漾</div><div class="c-time"></div><div class="c-org"><span class="u">¥</span>338</div><div class="c-mem"><span class="u">¥</span>198</div></div>
+            <div class="row"><div class="c-name">清爽匀净</div><div class="c-time"></div><div class="c-org"><span class="u">¥</span>468</div><div class="c-mem"><span class="u">¥</span>268</div></div>
+            <div class="row"><div class="c-name">柔光焕润</div><div class="c-time"></div><div class="c-org"><span class="u">¥</span>468</div><div class="c-mem"><span class="u">¥</span>268</div></div>
+            <div class="row"><div class="c-name">维稳舒缓</div><div class="c-time"></div><div class="c-org"><span class="u">¥</span>498</div><div class="c-mem"><span class="u">¥</span>298</div></div>
+            <div class="row gsep"><div class="c-name">皮脂膜舒护</div><div class="c-time"></div><div class="c-org"><span class="u">¥</span>518</div><div class="c-mem"><span class="u">¥</span>308</div></div>
+            <div class="row"><div class="c-name">透亮灌注</div><div class="c-time"></div><div class="c-org"><span class="u">¥</span>668</div><div class="c-mem"><span class="u">¥</span>380</div></div>
+            <div class="row"><div class="c-name">肌底匀润</div><div class="c-time"></div><div class="c-org"><span class="u">¥</span>668</div><div class="c-mem"><span class="u">¥</span>380</div></div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- 右栏：面颈全身 / 加项 / 说明 -->
+    <div class="col">
+      <div class="colhead"><span class="h-name">项目</span><span class="h-time">时长</span><span class="h-org">原价</span><span class="h-mem">会员价</span></div>
+      <div class="colbody">
+
+        <section class="card" style="height:63.45mm">
+          <div class="bar"><div class="bar-t">面颈 · 全身</div></div>
+          <div class="rows">
+            <div class="row"><div class="c-name">眼周拨筋</div><div class="c-time">30 分钟</div><div class="c-org"><span class="u">¥</span>168</div><div class="c-mem"><span class="u">¥</span>118</div></div>
+            <div class="row"><div class="c-name">360 颈脑</div><div class="c-time">50 分钟</div><div class="c-org"><span class="u">¥</span>328</div><div class="c-mem"><span class="u">¥</span>228</div></div>
+            <div class="row"><div class="c-name">面部拨筋</div><div class="c-time">50 分钟</div><div class="c-org"><span class="u">¥</span>428</div><div class="c-mem"><span class="u">¥</span>298</div></div>
+            <div class="row"><div class="c-name">面颈奢养<span class="hot">HOT</span></div><div class="c-time">90 分钟</div><div class="c-org"><span class="u">¥</span>668</div><div class="c-mem"><span class="u">¥</span>468</div></div>
+            <div class="row gsep"><div class="c-name">泰式古法</div><div class="c-time">60 分钟</div><div class="c-org"><span class="u">¥</span>428</div><div class="c-mem"><span class="u">¥</span>298</div></div>
+            <div class="row"><div class="c-name">全身 SPA</div><div class="c-time">60 分钟</div><div class="c-org"><span class="u">¥</span>598</div><div class="c-mem"><span class="u">¥</span>418</div></div>
+            <div class="row"><div class="c-name">全身 SPA</div><div class="c-time">90 分钟</div><div class="c-org"><span class="u">¥</span>758</div><div class="c-mem"><span class="u">¥</span>528</div></div>
+            <div class="row"><div class="c-name">全身舒缓</div><div class="c-time">90 分钟</div><div class="c-org"><span class="u">¥</span>1,080</div><div class="c-mem"><span class="u">¥</span>768</div></div>
+          </div>
+        </section>
+
+        <section class="card" style="height:43.25mm">
+          <div class="bar"><div class="bar-t">加项</div></div>
+          <div class="rows">
+            <div class="row"><div class="c-name">手部护理</div><div class="c-time">20 分钟</div><div class="c-org"><span class="u">¥</span>68</div><div class="c-mem"><span class="u">¥</span>48</div></div>
+            <div class="row"><div class="c-name">刮痧</div><div class="c-time">20 分钟</div><div class="c-org"><span class="u">¥</span>88</div><div class="c-mem"><span class="u">¥</span>58</div></div>
+            <div class="row"><div class="c-name">头部</div><div class="c-time">20 分钟</div><div class="c-org"><span class="u">¥</span>98</div><div class="c-mem"><span class="u">¥</span>68</div></div>
+            <div class="row"><div class="c-name">拔罐</div><div class="c-time">20 分钟</div><div class="c-org"><span class="u">¥</span>128</div><div class="c-mem"><span class="u">¥</span>88</div></div>
+            <div class="row"><div class="c-name">局部温热</div><div class="c-time">20 分钟</div><div class="c-org"><span class="u">¥</span>138</div><div class="c-mem"><span class="u">¥</span>98</div></div>
+          </div>
+        </section>
+
+        <div class="note">
+          <h4>说 明</h4>
+          <p><em>储值</em>即享会员价</p>
+          <p>如若退卡，已消费项目按照<em>原价</em>收费</p>
+          <p>所有项目均为养生保健舒缓，不属于医疗调理</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 会员卡条 ===== -->
+  <div class="member">
+    <div class="m-label">
+      <b>会员卡</b>
+      <span>Member Card</span>
+    </div>
+    <div class="m-cards">
+      <div class="m-card"><b>1,580</b><i>元</i></div>
+      <div class="m-card"><b>2,580</b><i>元</i></div>
+      <div class="m-card"><b>3,580</b><i>元</i></div>
+      <div class="m-card"><b>4,580</b><i>元</i></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+</body>
+</html>

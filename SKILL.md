@@ -193,5 +193,7 @@ poster-studio/
 │   ├── pdf.sh                      ← 一次出「无出血 + 3mm 出血」两个 PDF + 自检
 │   ├── bake.html                   ← 底纹/暖光烘焙模板
 │   └── package.json                ← qrcode / jsqr / pngjs
+├── examples/
+│   └── xushu-price-list/           ← 真实付印成品：A4 横版价目表（图 + 母版 HTML，可对照抄）
 └── assets/                         ← 纸纹、暖光底、占位二维码（照片位由模板占位框代替）
 ```
