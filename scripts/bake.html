@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!--
+  烘焙模板：只放"背景层"，用 render.js 导出 300dpi 图，再当成品页的 background-image。
+  为什么这么做：Chrome 导 PDF 会把 CSS 渐变压成 72dpi 位图，烘成图片后就只有这一张
+  300dpi 位图，文字和线条仍是矢量。
+
+  用法：
+    1. 按需改下面的颜色/光斑位置（光要落在标题、照片区，不要落在页脚）
+    2. node ../scripts/render.js bake.html . 3.125
+    3. sips -s format jpeg -s formatOptions 97 b1.png --out ../assets/paper-back.jpg
+    4. 成品页里：background: url("assets/paper-back.jpg") center/100% 100% no-repeat;
+       并把页面内所有渐变改成纯色
+
+  想要"店内暖光"背景：把最后那段 .bg 的注释打开（用 assets/bg-light.jpg 虚化）。
+-->
+<style>
+html,body{margin:0;padding:0;background:#fff}
+@page{size:A4;margin:0}
+.page{position:relative;width:210mm;height:297mm;overflow:hidden;background:#F8F5EF}
+
+/* ① 纸色：顶部亮、底部微暖，做出"纸的厚度" */
+.paper-bg::before{content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(125% 60% at 50% 0%, rgba(255,253,247,.92) 0%, rgba(255,253,247,0) 58%),
+    linear-gradient(180deg,#FAF7F1 0%,#F8F5EF 30%,#F7F2EA 100%);}
+
+/* ② 可选：纸纹图（skill 自带 assets/bg-light.jpg 或你的纸纹照片） */
+.paper-bg::after{content:"";position:absolute;inset:0;
+  background-image:url("../assets/bg-light.jpg");background-size:cover;opacity:0;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.8),rgba(0,0,0,0) 72%);
+          mask-image:linear-gradient(180deg,rgba(0,0,0,.8),rgba(0,0,0,0) 72%);}
+
+/* ③ 暖光场：位置/大小按版面调 */
+.g1{position:absolute;left:50%;top:18mm;width:250mm;height:225mm;transform:translateX(-50%);
+  background:radial-gradient(ellipse at 50% 50%, rgba(255,228,185,.46) 0%, rgba(255,228,185,.18) 44%, rgba(255,228,185,0) 74%)}
+.g2{position:absolute;left:50%;top:86mm;width:196mm;height:150mm;transform:translateX(-50%);
+  background:radial-gradient(ellipse at 50% 46%, rgba(255,240,210,.5) 0%, rgba(255,240,210,0) 68%)}
+
+/* ④ 颗粒（很轻，增加纸感；0.04~0.06 之间） */
+.grain{position:absolute;inset:0;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:34mm 34mm}
+
+/* ⑤ 可选：整张店内照虚化成氛围底（配合 ① 降低不透明度使用）
+.bg{position:absolute;left:-10%;top:-10%;width:120%;height:120%;object-fit:cover;
+    filter:blur(28px) saturate(.7) brightness(1.15) contrast(.92);opacity:.8}
+*/
+</style></head><body>
+<div class="page" id="b1">
+  <div class="paper-bg"></div>
+  <!-- <img class="bg" src="../assets/bg-light.jpg"> -->
+  <div class="g1"></div><div class="g2"></div>
+  <div class="grain"></div>
+</div>
+</body></html>

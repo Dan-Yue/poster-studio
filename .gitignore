@@ -1,0 +1,16 @@
+# 依赖
+node_modules/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 渲染与导出产物（属于每次任务的工作目录，不入库）
+*.png
+!assets/*.png
+p1.png
+p2.png
+*.pdf
+*.tmp.html

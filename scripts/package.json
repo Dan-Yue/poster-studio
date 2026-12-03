@@ -1,0 +1,17 @@
+{
+  "name": "poster-studio-tools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "海报流水线用的小工具依赖：二维码生成 + 图片里解码验证",
+  "dependencies": {
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4"
+  },
+  "license": "MIT",
+  "author": "",
+  "repository": {
+    "type": "git",
+    "url": ""
+  }
+}

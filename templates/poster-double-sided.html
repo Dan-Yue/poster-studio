@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<!--
+================================================================================
+ A4 双面海报模板（poster-studio）
+ - 每一页是一个 <section class="page" id="p1|p2">，尺寸写死 210×297mm；
+ - 所有内缩量都带 var(--bleed)（出血版由 scripts/pdf.sh 注入 --bleed:3mm）；
+ - 图片全放 assets/：paper-front.jpg(纸纹) paper-back.jpg(纸纹+暖光) qr-placeholder.png
+   - 照片位默认是 CSS 占位框；换上自己的图后，把 .shot-ph 里的 <span> 换成
+     <img src="assets/photo1.jpg" alt=""> 即可
+ - 改文案：直接搜中文改；没有照片就把 <div class="shoot"> 整段删掉，背面会自动回填留白。
+ - 导出：node scripts/render.js 本文件 . 3.125   → 300dpi PNG + 版面体检
+         bash scripts/pdf.sh 本文件               → 无出血 + 3mm 出血 PDF
+================================================================================
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>海报模板 · A4 双面（改这里）</title>
+<style>
+/* ===================== 基础 ===================== */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+:root{
+  --paper:      #F8F5EF;
+  --paper-2:    #F3EDE2;
+  --ink:        #24211D;
+  --ink-2:      #5E564D;
+  --ink-3:      #8B8279;
+  --gold:       #B4996A;
+  --gold-d:     #8C7342;
+  --gold-l:     #DCCBA8;
+  --red:        #96382F;
+  --serif:      "Songti SC", "Songti TC", "STSong", "Source Han Serif SC",
+                "Noto Serif SC", "Hiragino Mincho ProN", serif;
+  --sans:       "Hiragino Sans GB", "PingFang SC", "Heiti SC", "Microsoft YaHei", sans-serif;
+  --num:        "Didot", "Baskerville", "Georgia", "Times New Roman", serif;
+  --bleed:      0mm;   /* 出血：印刷版设为 3mm */
+}
+
+@page { size: A4; margin: 0; }
+
+body{
+  font-family: var(--sans);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  background: #E9E4DA;
+}
+
+/* ===================== 页面 ===================== */
+.page{
+  position: relative;
+  width: calc(210mm + var(--bleed) * 2);
+  height: calc(297mm + var(--bleed) * 2);
+  overflow: hidden;
+  background: var(--paper);
+  page-break-after: always;
+  break-after: page;
+}
+.page:last-child{ page-break-after: auto; break-after: auto; }
+
+@media screen{
+  body{ padding: 24px 0; }
+  .page{
+    margin: 0 auto 26px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.14), 0 24px 60px rgba(0,0,0,.10);
+  }
+}
+
+/* 纸底：300dpi 铸版纹理（渐变/纸纹已烘焙，避免 PDF 降采样） */
+.paper-bg{ position:absolute; inset:0; z-index:0; background-color:#F8F5EF; background-position:center; background-size:100% 100%; background-repeat:no-repeat; }
+#p1 .paper-bg{ background-image:url("assets/paper-front.jpg"); }
+#p2 .paper-bg{ background-image:url("assets/paper-back.jpg"); }
+
+/* 线条画框 + 角标十字 */
+.frame{ position:absolute; inset:calc(9mm + var(--bleed)); border:.32mm solid rgba(180,153,106,.62); z-index:2; }
+.frame::after{ content:""; position:absolute; inset:1.5mm; border:.14mm solid rgba(180,153,106,.38); }
+
+.ticks{ position:absolute; inset:var(--bleed); z-index:2; font-family:var(--num); color:rgba(180,153,106,.72); font-size:4mm; line-height:1; }
+.ticks span{ position:absolute; }
+.ticks .t1{ left:5.2mm;  top:4.9mm; }
+.ticks .t2{ right:5.2mm; top:4.9mm; }
+.ticks .t3{ left:5.2mm;  bottom:4.3mm; }
+.ticks .t4{ right:5.2mm; bottom:4.3mm; }
+
+/* 内容容器 */
+.content{
+  position:absolute; inset:var(--bleed); z-index:3;
+  padding: 14mm 17mm 15mm;
+  display: flex; flex-direction: column;
+}
+
+/* 通用 */
+.latin{
+  font-family: var(--num);
+  font-size: 2.5mm; letter-spacing: .42em; text-transform: uppercase;
+  color: var(--gold-d);
+}
+.hair{ flex:1; height:.14mm; background: rgba(180,153,106,.55); }
+.dia{ width:1.5mm; height:1.5mm; background: var(--gold); transform: rotate(45deg); flex:none; }
+
+/* ===================== 页眉 ===================== */
+.head{ display:flex; align-items:center; height:5mm; flex:none; }
+.head .latin{ margin-left:-.42em; }
+
+/* ===================== 红色角标 ===================== */
+.tag{
+  position:absolute; z-index:5;
+  top:calc(9mm + var(--bleed)); right:calc(9mm + var(--bleed)); width:12mm; height:48mm;
+  background: var(--red); color:#FBF6EC;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.6mm), 50% 100%, 0 calc(100% - 2.6mm));
+  display:flex; align-items:center; justify-content:center;
+  padding: 5mm 0 8mm;
+}
+.tag::before{ content:""; position:absolute; inset:1.1mm 1.1mm 4.2mm; border:.1mm solid rgba(248,240,226,.36); }
+.tag::after{ content:""; position:absolute; left:50%; bottom:5.2mm; width:1.1mm; height:1.1mm;
+  transform:translateX(-50%) rotate(45deg); background:rgba(248,240,226,.75); }
+.tag-in{
+  writing-mode: vertical-rl; text-orientation: upright;
+  font-family: var(--serif); font-weight: 700;
+  font-size:5.3mm; letter-spacing:.26em; text-indent:.26em;
+  line-height:1;
+}
+
+/* ===================== 主视觉 ===================== */
+.hero{ position:relative; text-align:center; flex:none; padding-top: 9mm; }
+.brand{
+  margin:0; font-family: var(--serif); font-weight: 700;
+  font-size: 32mm; line-height: 1; letter-spacing: .1em; text-indent: .1em;
+  color: var(--ink);
+}
+
+.tagline{
+  position:relative; margin-top:6mm;
+  display:flex; align-items:center; justify-content:center; gap:3.6mm;
+}
+.tagline .hair{ max-width:20mm; }
+.tagline span{
+  font-family: var(--serif); font-size:5.2mm; letter-spacing:.32em; text-indent:.32em;
+  color: var(--ink-2); white-space:nowrap;
+}
+
+/* ===================== 价格区 ===================== */
+.price{ flex:none; margin-top: 6.5mm; }
+.price .rule{ height:.14mm; background: rgba(180,153,106,.5); }
+.price-inner{
+  display:flex; align-items:center; justify-content:center; gap:6mm;
+  padding: 4.2mm 0;
+}
+.kicker{
+  font-size:2.7mm; letter-spacing:.36em; text-indent:.36em; color: var(--gold-d);
+  margin-bottom:2.2mm; text-align:center;
+}
+.amount{ display:flex; align-items:baseline; justify-content:center; gap:.7mm; }
+.only{ font-family: var(--serif); font-size:4.4mm; letter-spacing:.1em; color: var(--ink-2); }
+.num{ font-family: var(--num); font-size:24mm; line-height:1; letter-spacing:-.005em; color: var(--ink); }
+.yuan{ font-family: var(--serif); font-size:5.2mm; color: var(--ink-2); }
+.vr{ width:.16mm; height:22mm; background: rgba(180,153,106,.5); }
+.pill{
+  width:10.5mm; height:24mm; border:.3mm solid var(--gold);
+  background: rgba(255,253,248,.7);
+  display:flex; align-items:center; justify-content:center;
+}
+.pill span{
+  writing-mode: vertical-rl; text-orientation: upright;
+  font-family: var(--serif); font-weight:600; font-size:5.2mm;
+  letter-spacing:.34em; text-indent:.34em; color: var(--ink);
+}
+
+/* ===================== 项目 ===================== */
+.items{ flex:none; margin-top: 6.5mm; display:flex; flex-direction:column; gap:4.6mm; }
+.item{
+  position:relative;
+  display:flex; align-items:center; gap:4.6mm;
+  padding: 4mm 4.6mm 4mm 4mm;
+  border:.28mm solid rgba(180,153,106,.66);
+  background: rgba(253,251,245,.6);
+}
+.item::after{ content:""; position:absolute; inset:1.1mm; border:.1mm solid rgba(180,153,106,.26); pointer-events:none; }
+.idx{
+  flex:none; width:10mm; text-align:center;
+  font-family: var(--serif); font-size:9.4mm; line-height:1; color: var(--gold);
+  border-right:.12mm solid rgba(180,153,106,.42);
+  padding-right:4.6mm;
+}
+.item-body{ flex:1; min-width:0; }
+.item-body h3{
+  margin:0 0 1.8mm; font-family: var(--serif); font-weight:700;
+  font-size:4.8mm; letter-spacing:.1em; color: var(--ink); line-height:1.2;
+}
+.item-body p{ margin:0; font-size:3.2mm; line-height:1.55; letter-spacing:.02em; color: var(--ink-2); }
+.item-no{
+  flex:none; font-family: var(--num); font-size:3.2mm; letter-spacing:.12em;
+  color: rgba(140,115,66,.65); align-self:flex-start; padding-top:.3mm;
+}
+
+/* ===================== 赠送 ===================== */
+.gift{
+  flex:none; margin-top:5mm;
+  display:flex; align-items:center; justify-content:center; gap:4mm;
+  padding: 3.6mm 6mm;
+  border:.28mm dashed rgba(180,153,106,.85);
+  background: rgba(243,236,222,.7);
+}
+.gift .ico{ width:5.6mm; height:5.6mm; flex:none; color: var(--gold-d); }
+.gift .lbl{
+  font-size:2.5mm; letter-spacing:.28em; text-indent:.28em; color: var(--red);
+  border:.2mm solid rgba(150,56,47,.5); padding:.9mm 1.8mm; white-space:nowrap;
+}
+.gift .txt{ font-family: var(--serif); font-size:4.9mm; letter-spacing:.1em; color: var(--ink); white-space:nowrap; }
+.gift .time{ font-size:3.1mm; letter-spacing:.04em; color: var(--ink-2); white-space:nowrap; }
+
+/* ===================== 提示 / 承诺 ===================== */
+.note{
+  flex:none; margin-top:4mm; text-align:center;
+  font-size:2.85mm; letter-spacing:.14em; color: var(--ink-3);
+}
+.promise{
+  flex:none; margin-top:4.4mm; position:relative;
+  background: var(--ink); color:#F6EFE0;
+  padding:4.4mm 8mm;
+  display:flex; align-items:center; justify-content:center; gap:5mm;
+}
+.promise::before{ content:""; position:absolute; inset:1.2mm; border:.1mm solid rgba(214,196,158,.4); }
+.promise .lead{ font-family: var(--serif); font-weight:700; font-size:4.5mm; letter-spacing:.16em; color:#F8F2E4; white-space:nowrap; }
+.promise .sep{ width:.14mm; height:6.6mm; background: rgba(214,196,158,.55); }
+.promise .body{ font-family: var(--serif); font-size:4.5mm; letter-spacing:.14em; color: var(--gold-l); white-space:nowrap; }
+
+/* ===================== 页脚 ===================== */
+.foot{
+  flex:none; margin-top:auto;
+  display:flex; align-items:center; gap:5.4mm;
+  padding-top:4.6mm; border-top:.14mm solid rgba(180,153,106,.48);
+}
+.qr{ flex:none; text-align:center; }
+.qr-box{ width:25mm; height:25mm; padding:1.8mm; background:#fff; border:.12mm solid rgba(180,153,106,.42); }
+.qr-box img{ width:100%; height:100%; display:block; }
+.qr-cap{ margin-top:1.7mm; font-size:2.55mm; letter-spacing:.22em; text-indent:.22em; color: var(--ink-2); }
+.foot-vr{ width:.16mm; height:26mm; background: rgba(180,153,106,.42); }
+.contact{ flex:1; display:flex; flex-direction:column; gap:2.6mm; }
+.cline{ display:flex; align-items:flex-start; gap:2.4mm; }
+.cline .ico{ width:3.6mm; height:3.6mm; flex:none; color: var(--gold-d); margin-top:.5mm; }
+.cline .lab{ font-size:2.4mm; letter-spacing:.26em; color: var(--ink-3); margin-right:1.6mm; padding-top:.8mm; white-space:nowrap; }
+.tel{ font-family: var(--num); font-size:5.4mm; letter-spacing:.08em; color: var(--ink); line-height:1; }
+.addr{ font-size:3mm; line-height:1.6; letter-spacing:.03em; color: var(--ink-2); }
+.addr b{ font-weight:400; color: var(--ink); }
+
+/* 印章 */
+.seal{
+  flex:none; width:16mm; height:16mm;
+  border:.5mm solid rgba(150,56,47,.85);
+  display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr;
+  place-items:center;
+  color: rgba(150,56,47,.92);
+  font-family: var(--serif); font-weight:700; font-size:6mm; line-height:1;
+  background: rgba(150,56,47,.05);
+}
+.seal .s2{ grid-column:1; grid-row:1; }
+.seal .s1{ grid-column:2; grid-row:1; }
+.seal .s3{ grid-column:1; grid-row:2; }
+
+/* ===================== 背面 ===================== */
+.p2-head{ display:flex; align-items:flex-end; justify-content:space-between; flex:none; }
+.p2-head .ttl{ font-family: var(--serif); font-weight:700; font-size:6.2mm; letter-spacing:.2em; color: var(--ink); }
+.p2-head .sub{ display:flex; align-items:center; gap:3mm; }
+.p2-head .sub::before{ content:""; width:9mm; height:.14mm; background: rgba(180,153,106,.55); }
+
+.story{ position:relative; flex:none; margin-top:11mm; }
+.story::before{
+  content:""; position:absolute; right:0.5mm; top:-0.5mm;
+  width:.16mm; height:20mm; background: rgba(180,153,106,.45);
+}
+.story::after{
+  content:""; position:absolute; right:-0.3mm; top:21.5mm;
+  width:1.5mm; height:1.5mm; transform:rotate(45deg);
+  border:.14mm solid rgba(180,153,106,.6); background: rgba(248,245,239,.9);
+}
+.story h2{
+  position:relative; margin:0;
+  font-family: var(--serif); font-weight:700; font-size:9.2mm; line-height:1.4;
+  letter-spacing:.09em; color: var(--ink);
+}
+.story p{
+  position:relative; margin:4.6mm 0 0;
+  font-size:3.5mm; line-height:1.75; letter-spacing:.05em; color: var(--ink-2);
+}
+
+/* 店面实景 */
+.shoot{ flex:none; margin-top:10mm; }
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap:5mm 5.5mm; margin-top:4.4mm; }
+.shot{
+  position:relative; padding:2mm;
+  border:.28mm solid rgba(180,153,106,.72);
+  border-radius:7.6mm;
+  background: rgba(255,253,248,.5);
+}
+.shot::after{
+  content:""; position:absolute; inset:1mm; border-radius:6.8mm;
+  border:.1mm solid rgba(180,153,106,.26); pointer-events:none;
+}
+.shot img{
+  display:block; width:100%; height:43mm;
+  object-fit:cover; border-radius:5.7mm;
+  background:#EDE7DC;
+}
+/* 照片占位框：没有照片时用它，印出来是干净的浅灰块 + 提示字 */
+.shot-ph{
+  height:43mm; border-radius:5.7mm;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(36,33,29,.045);
+}
+.shot-ph span{
+  font-family: var(--sans); font-size:3mm; line-height:1.6;
+  color:rgba(36,33,29,.42); letter-spacing:.08em; text-align:center;
+}
+
+.rules{ flex:none; margin-top:9mm; }
+.sec-title{ display:flex; align-items:center; gap:4mm; margin-bottom:1.5mm; }
+.sec-title .zh{
+  font-family: var(--serif); font-weight:700; font-size:5.2mm; letter-spacing:.22em; color: var(--ink); white-space:nowrap;
+}
+.sec-title .latin{ margin-top:.5mm; }
+.rule-row{
+  display:flex; align-items:flex-start; gap:4.4mm;
+  padding: 3.9mm 0;
+  border-bottom:.12mm solid rgba(180,153,106,.32);
+}
+.rule-row:first-of-type{ border-top:.12mm solid rgba(180,153,106,.32); }
+.rule-row .nk{
+  flex:none; width:6.2mm; height:6.2mm; border-radius:50%;
+  border:.18mm solid rgba(180,153,106,.78);
+  display:flex; align-items:center; justify-content:center; color: var(--gold-d);
+}
+.rule-row .nk svg{ width:3mm; height:3mm; }
+.rule-row p{ margin:0; font-size:3.35mm; line-height:1.65; letter-spacing:.03em; color: var(--ink-2); padding-top:.5mm; }
+.rule-row p b{ font-weight:400; color: var(--ink); }
+
+.p2-foot{
+  margin-top:auto; flex:none;
+  display:flex; align-items:center; justify-content:space-between;
+  padding-top:4.4mm; border-top:.14mm solid rgba(180,153,106,.48);
+}
+.p2-foot .l{ display:flex; flex-direction:column; gap:1.6mm; }
+.p2-foot .cline{ display:flex; align-items:baseline; gap:2.6mm; }
+.p2-foot .tel{ font-size:4.8mm; }
+.p2-foot .addr{ font-size:2.9mm; }
+.p2-foot .r{ display:flex; align-items:center; gap:4.4mm; }
+.page-no{ font-family: var(--num); font-size:2.5mm; letter-spacing:.3em; color: var(--ink-3); }
+</style>
+</head>
+<body>
+
+<!-- ========================= 正面 ========================= -->
+<section class="page" id="p1">
+  <div class="paper-bg"></div>
+  <div class="frame"></div>
+  <div class="ticks"><span class="t1">+</span><span class="t2">+</span><span class="t3">+</span><span class="t4">+</span></div>
+
+  <div class="tag">
+    <div class="tag-in">新客专享</div>
+  </div>
+
+  <div class="content">
+
+    <header class="head">
+      <span class="latin">Sample&nbsp;Brand</span>
+    </header>
+
+    <div class="hero">
+      <h1 class="brand">示例品牌</h1>
+      <div class="tagline">
+        <i class="hair"></i><i class="dia" style="margin-right:-1.8mm"></i>
+        <span>示例副标 · 可替换</span>
+        <i class="dia" style="margin-left:-1.8mm"></i><i class="hair"></i>
+      </div>
+    </div>
+
+    <div class="price">
+      <div class="rule"></div>
+      <div class="price-inner">
+        <div>
+          <div class="kicker">三 项 全 含 · 一 次 做 完</div>
+          <div class="amount">
+            <span class="only">仅需</span>
+            <span class="num">99</span>
+            <span class="yuan">元</span>
+          </div>
+        </div>
+        <div class="vr"></div>
+        <div class="pill"><span>体验卡</span></div>
+      </div>
+      <div class="rule"></div>
+    </div>
+
+    <div class="items">
+      <article class="item">
+        <div class="idx">壹</div>
+        <div class="item-body">
+          <h3>面部小 V 体验</h3>
+          <p>纯手法筋膜舒缓，柔和轮廓、舒缓水肿</p>
+        </div>
+        <div class="item-no">01</div>
+      </article>
+
+      <article class="item">
+        <div class="idx">贰</div>
+        <div class="item-body">
+          <h3>背部精油刮痧舒缓</h3>
+          <p>肩颈上背为主，精油推揉 + 牛角刮痧放松</p>
+        </div>
+        <div class="item-no">02</div>
+      </article>
+
+      <article class="item">
+        <div class="idx">叁</div>
+        <div class="item-body">
+          <h3>泰式古法拉伸</h3>
+          <p>全身筋膜拉伸舒缓，释放紧绷酸胀</p>
+        </div>
+        <div class="item-no">03</div>
+      </article>
+    </div>
+
+    <div class="gift">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="8" width="18" height="13" rx="1.2"/><path d="M3 12h18"/><path d="M12 8v13"/>
+        <path d="M12 8S9.4 3.2 7.2 4.2 7.7 8 12 8z"/><path d="M12 8s2.6-4.8 4.8-3.8S16.3 8 12 8z"/>
+      </svg>
+      <span class="lbl">额外赠送</span>
+      <span class="txt">艾灸舒缓体验</span>
+      <span class="time">（20–30 分钟）</span>
+    </div>
+
+    <div class="note">温馨提示：所有项目均为养生保健舒缓，不属于医疗调理</div>
+
+    <div class="promise">
+      <span class="lead">本店郑重承诺</span>
+      <span class="sep"></span>
+      <span class="body">无任何强行推销 · 无隐形消费</span>
+    </div>
+
+    <footer class="foot">
+      <div class="qr">
+        <div class="qr-box"><img src="assets/qr-placeholder.png" alt="微信预约二维码"></div>
+        <div class="qr-cap">微信预约</div>
+      </div>
+      <div class="foot-vr"></div>
+      <div class="contact">
+        <div class="cline">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.6 3.8h3l1.5 4-2 1.4a12 12 0 0 0 5.7 5.7l1.4-2 4 1.5v3a2 2 0 0 1-2.2 2A17.6 17.6 0 0 1 4.6 6a2 2 0 0 1 2-2.2z"/>
+          </svg>
+          <span class="lab">预约电话</span>
+          <span class="tel">000&nbsp;0000&nbsp;0000</span>
+        </div>
+        <div class="cline">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>
+          </svg>
+          <span class="lab">到店地址</span>
+          <span class="addr"><b>示例市 · 示例区示例路 1 号</b><br>示例大厦 A 座 101 室</span>
+        </div>
+      </div>
+      <div class="seal"><span class="s2">示</span><span class="s1">例</span><span class="s3">牌</span></div>
+    </footer>
+
+  </div>
+</section>
+
+<!-- ========================= 背面 ========================= -->
+<section class="page" id="p2">
+  <div class="paper-bg"></div>
+  <div class="frame"></div>
+  <div class="ticks"><span class="t1">+</span><span class="t2">+</span><span class="t3">+</span><span class="t4">+</span></div>
+
+  <div class="content">
+
+    <div class="p2-head">
+      <div class="ttl">品牌小叙</div>
+      <div class="sub"><span class="latin">Brand&nbsp;Note&nbsp;/&nbsp;02</span></div>
+    </div>
+
+    <div class="story">
+      <h2>示例品牌，让紧绷的身心慢下来。</h2>
+      <p>此处写品牌小叙：开业时间、服务理念或一句店主的话，两行即可。</p>
+    </div>
+
+    <div class="shoot">
+      <div class="sec-title">
+        <span class="zh">店面实景</span>
+        <i class="hair" style="max-width:24mm"></i>
+        <span class="latin">Store&nbsp;/&nbsp;Space</span>
+      </div>
+      <div class="grid2">
+        <div class="shot shot-ph"><span>示例图 1<br>替换为你的照片</span></div>
+        <div class="shot shot-ph"><span>示例图 2<br>替换为你的照片</span></div>
+        <div class="shot shot-ph"><span>示例图 3<br>替换为你的照片</span></div>
+        <div class="shot shot-ph"><span>示例图 4<br>替换为你的照片</span></div>
+      </div>
+    </div>
+
+    <div class="rules">
+      <div class="sec-title">
+        <span class="zh">预约须知</span>
+        <i class="hair" style="max-width:24mm"></i>
+        <span class="latin">Booking&nbsp;Notes</span>
+      </div>
+
+      <div class="rule-row">
+        <span class="nk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 7"/></svg></span>
+        <p>仅限<b>首次到店新客</b>，一人限购 1 份，不可叠加、不兑换现金</p>
+      </div>
+
+      <div class="rule-row">
+        <span class="nk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 7"/></svg></span>
+        <p><b>主项目 + 赠送艾灸</b>可同次安排体验，一次做完整套</p>
+      </div>
+
+      <div class="rule-row">
+        <span class="nk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 7"/></svg></span>
+        <p>需<b>提前预约</b>，避免等候跑空</p>
+      </div>
+
+      <div class="rule-row">
+        <span class="nk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 7"/></svg></span>
+        <p>本卡有效期 <b>60 天</b>，一经售出，非质量问题不予退款</p>
+      </div>
+    </div>
+
+    <div class="p2-foot">
+      <div class="l">
+        <div class="cline">
+          <span class="lab">预约电话</span>
+          <span class="tel">000 0000 0000</span>
+        </div>
+        <div class="addr">示例市 · 示例区示例路 1 号　示例大厦 A 座 101 室</div>
+      </div>
+      <div class="r">
+        <span class="page-no">SAMPLE&nbsp;BRAND</span>
+        <div class="seal"><span class="s2">示</span><span class="s1">例</span><span class="s3">牌</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</body>
+</html>
